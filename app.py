@@ -5,8 +5,7 @@ from dotenv import load_dotenv
 from llama_index.core import Settings
 from llama_index.llms.azure_openai import AzureOpenAI
 from llama_index.embeddings.azure_openai import AzureOpenAIEmbedding
-from src.cv_reader import get_or_create_index
-from src.candidates import candidates
+from src.cv_reader import get_or_create_index, summarize_candidates
 import streamlit as st
 
 load_dotenv()
@@ -45,28 +44,24 @@ def load_data():
     """
     Load data from the specified directory and create an index.
     """
-    index = get_or_create_index()
-    return index
+    return summarize_candidates()
+
 
 if __name__ == "__main__":
-    index = load_data()
+    candidates = load_data()
     st.session_state.candidates = candidates
-    query_engine = index.as_query_engine()
 
 
     st.title("CV Reader")
     st.write("This application reads CVs from a specified directory and extracts candidate information.")
-    st.data_editor(
-        candidates,
-        column_config={
-            "Candidates": st.column_config.Column(
-                "Candidates",
-            
-                width="medium",
-                required=True,
-                disabled=True
-            )
-        },
-        hide_index=True,
-        num_rows="dynamic",
-    )
+    for candidate in st.session_state.candidates:
+        with st.container():
+            st.subheader(f"Candidate ID: {candidate.Id()}")
+            st.write(f"Name: {candidate.Name()}")
+            st.write(f"Email: {candidate.Email()}")
+            st.write(f"Phone: {candidate.Phone()}")
+            with st.expander(candidate.ShortSummary() or "Short Summary"):
+                st.write(f"Summary: {candidate.Summary()}")
+                st.write(f"Skills: {candidate.Skills()}")
+                st.write(f"Experience: {candidate.Experience()}")
+                st.image("https://static.streamlit.io/examples/dice.jpg")
