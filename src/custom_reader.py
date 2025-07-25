@@ -26,8 +26,12 @@ class CustomReader(BaseReader):
             email=can["email"],
             phone=can["phone"]
         )
+        print(f"Created candidate: {candidate}")
         self.candidates.append(candidate)
         for doc in docs:
             doc.metadata["file_name"] = file_name
             doc.metadata["candidate_id"] = candidate.Id()
+            doc.metadata["candidate_name"] = candidate.Name()
+            doc.metadata["candidate_email"] = candidate.Email()
+            doc.metadata["candidate_phone"] = candidate.Phone()
         return docs

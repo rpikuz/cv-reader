@@ -9,7 +9,7 @@ class Candidate:
         self.id = uuid.uuid4()
 
     def __repr__(self):
-        return f"Candidate(name={self.name}, email={self.email}, phone={self.phone})"
+        return f"Candidate(id={self.id}, name={self.name}, email={self.email}, phone={self.phone})"
     
     def SetSkills(self, skills):
         self.skills = skills

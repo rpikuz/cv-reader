@@ -48,9 +48,10 @@ def load_data():
 
 
 if __name__ == "__main__":
-    candidates = load_data()
+    candidates, agent, query_engine = load_data()
+    st.session_state.agent = agent
+    st.session_state.query_engine = query_engine
     st.session_state.candidates = candidates
-
 
     st.title("CV Reader")
     st.write("This application reads CVs from a specified directory and extracts candidate information.")
@@ -65,3 +66,18 @@ if __name__ == "__main__":
                 st.write(f"Skills: {candidate.Skills()}")
                 st.write(f"Experience: {candidate.Experience()}")
                 st.image("https://static.streamlit.io/examples/dice.jpg")
+
+    st.session_state.messages = st.session_state.get("messages", [])
+
+    if prompt := st.chat_input("Ask a question about the candidates or general knowledge..."):
+        response = st.session_state.agent.chat(prompt)
+        st.session_state.messages.append({"role": "user", "content": prompt})
+        st.session_state.messages.append({"role": "assistant", "content": response.response})   
+
+
+    for message in st.session_state.messages:
+        if message["role"] == "user":
+            st.chat_message("user").write(message["content"])
+        else:
+            st.chat_message("assistant").write(message["content"])
+    
